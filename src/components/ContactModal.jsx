@@ -34,21 +34,15 @@ export default function ContactModal({ isOpen, onClose, agentName = null }) {
     setError('');
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          access_key: "3d6dc187-c197-4ee1-b3e0-8ef4ad4c0049",
-          subject: displayAgentName ? `[JKRG Lead] New Website Lead for ${displayAgentName}` : `[JKRG Lead] New General Website Lead (${formData.topic})`,
-          from_name: "JKRG Realty Website",
+          form: "agent",
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
           target_agent: displayAgentName || "General Advisory Desk",
-          agent_email: targetAgentEmail,
-          client_name: formData.name,
-          client_email: formData.email,
-          client_phone: formData.phone,
           topic: formData.topic,
           preferred_state: formData.preferredState,
           message: formData.message
@@ -56,7 +50,7 @@ export default function ContactModal({ isOpen, onClose, agentName = null }) {
       });
 
       const result = await response.json();
-      if (result.success) {
+      if (result.ok) {
         setSubmitted(true);
       } else {
         setError('There was an issue sending your message. Please try again or call us directly at (267) 858-0914.');

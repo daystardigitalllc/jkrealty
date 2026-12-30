@@ -5,12 +5,31 @@ export default function Footer({ setCurrentPage, onOpenValuationModal, onOpenCon
   const currentYear = new Date().getFullYear();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribeError, setSubscribeError] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (email) {
-      setSubscribed(true);
-      setEmail('');
+    if (!email || subscribing) return;
+    setSubscribing(true);
+    setSubscribeError('');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ form: 'subscribe', email }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (result.ok) {
+        setSubscribed(true);
+        setEmail('');
+      } else {
+        setSubscribeError('That did not go through. Please try again or email jeff.kralovec@compass.com.');
+      }
+    } catch {
+      setSubscribeError('That did not go through. Please try again or email jeff.kralovec@compass.com.');
+    } finally {
+      setSubscribing(false);
     }
   };
 
@@ -157,12 +176,16 @@ export default function Footer({ setCurrentPage, onOpenValuationModal, onOpenCon
                 />
                 <button 
                   type="submit"
-                  className="p-2.5 rounded-lg bg-bahamas-600 hover:bg-bahamas-700 text-white transition-colors shrink-0"
+                  disabled={subscribing}
+                  className="p-2.5 rounded-lg bg-bahamas-600 hover:bg-bahamas-700 disabled:opacity-50 text-white transition-colors shrink-0"
                   aria-label="Subscribe"
                 >
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
+            )}
+            {subscribeError && (
+              <p className="text-xs font-semibold text-red-600">{subscribeError}</p>
             )}
           </div>
 

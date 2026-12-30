@@ -21,20 +21,14 @@ export default function ContactPage() {
     setError('');
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          access_key: "3d6dc187-c197-4ee1-b3e0-8ef4ad4c0049",
-          subject: `[JKRG Lead] Contact Page Inquiry: ${formData.subject} (${formData.market})`,
-          from_name: "JKRG Contact Page",
-          agent_email: "jeff.kralovec@compass.com",
-          client_name: formData.name,
-          client_email: formData.email,
-          client_phone: formData.phone,
+          form: "contact",
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
           subject_topic: formData.subject,
           preferred_market: formData.market,
           message: formData.message
@@ -42,7 +36,7 @@ export default function ContactPage() {
       });
 
       const result = await response.json();
-      if (result.success) {
+      if (result.ok) {
         setSubmitted(true);
       } else {
         setError('There was an issue submitting your message. Please try again or call (267) 858-0914.');
